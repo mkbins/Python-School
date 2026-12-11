@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-router = APIRouter()
+router = APIRouter(prefix="/products", tags=["products"])
 
 
 class Product(BaseModel):
@@ -18,12 +18,12 @@ products_list: list = [
 ]
 
 
-@router.get("/products")
+@router.get("/")
 async def get_products():
     return products_list
 
 
-@router.get("/product/{product_id}", status_code=202)
+@router.get("/{product_id}", status_code=202)
 def get_product_by_id(product_id: int):
     product = list(filter(lambda p: p.product_id == product_id, products_list))
     if len(product) == 0:

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-router = APIRouter()
+router = APIRouter(prefix="/users", tags=["users"])
 
 
 # User model
@@ -20,16 +20,18 @@ users: list = [
 ]
 
 
-@router.get("/users")
+@router.get("/")
 async def get_users():
     return users
 
 
-@router.get("/user/{user_id}", status_code=202)
+@router.get("/{user_id}", status_code=202)
 def get_user_by_id(user_id: int):
     # Path parameter
     user = list(filter(lambda user: user.user_id == user_id, users))
-    return user[0] if user else {"msg": "User not found"}
+    if len(user) == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user[0]
 
 
 @router.post("/submit", status_code=201)
