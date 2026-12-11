@@ -24,7 +24,7 @@ async def get_products():
 
 
 @router.get("/product/{product_id}", status_code=202)
-async def get_product_by_id(product_id: int):
+def get_product_by_id(product_id: int):
     product = list(filter(lambda p: p.product_id == product_id, products_list))
     if len(product) == 0:
         raise HTTPException(status_code=404, detail="Product not found!")

@@ -1,7 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-# Launch server: uvicorn main:app --reload
 router = APIRouter()
 
 
@@ -21,18 +20,12 @@ users: list = [
 ]
 
 
-@router.get("/")
-async def root():
-    return {"msg": "Hello world!"}
-
-
 @router.get("/users")
 async def get_users():
     return users
 
 
 @router.get("/user/{user_id}", status_code=202)
-# ! Not async
 def get_user_by_id(user_id: int):
     # Path parameter
     user = list(filter(lambda user: user.user_id == user_id, users))
