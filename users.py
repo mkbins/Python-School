@@ -1,8 +1,8 @@
-from fastapi import FastAPI
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 # Launch server: uvicorn main:app --reload
-app = FastAPI()
+router = APIRouter()
 
 
 # User model
@@ -21,17 +21,17 @@ users: list = [
 ]
 
 
-@app.get("/")
+@router.get("/")
 async def root():
     return {"msg": "Hello world!"}
 
 
-@app.get("/users")
+@router.get("/users")
 async def get_users():
     return users
 
 
-@app.get("/user/{user_id}")
+@router.get("/user/{user_id}", status_code=202)
 # ! Not async
 def get_user_by_id(user_id: int):
     # Path parameter
@@ -39,27 +39,27 @@ def get_user_by_id(user_id: int):
     return user[0] if user else {"msg": "User not found"}
 
 
-@app.post("/submit")
+@router.post("/submit", status_code=201)
 async def submit(user: User):
     if type(get_user_by_id(user.user_id)) == User:
-        return {"msg": "User has already exists"}
+        raise HTTPException(status_code=400, detail="User has already exists")
     users.append(user)
     return {"msg": "User added successfully"}
 
 
-@app.put("/update")
+@router.put("/update", status_code=202)
 async def update(user: User):
     for user_index in range(len(users)):
         if users[user_index].user_id == user.user_id:
             users[user_index] = user
             return {"msg": "User edited"}
-    return {"msg": "User doesn't exist"}
+    raise HTTPException(status_code=404, detail="User not found")
 
 
-@app.delete("/delete")
+@router.delete("/delete")
 async def delete(user_id: int):
     # Query param
     if type(get_user_by_id(user_id)) != User:
-        return {"msg": "User doesn't exist"}
+        raise HTTPException(status_code=404, detail="User not found")
     users.remove(get_user_by_id(user_id))
     return {"msg": "Deleted user"}
