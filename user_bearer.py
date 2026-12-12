@@ -68,7 +68,7 @@ def search_user_by_username(username: str) -> User:
 
 # Dependency
 async def current_user(token: str = Depends(oauth2)) -> User:
-    return User(**search_user_by_username(token).model_dump())
+    return search_user_by_username(token)
 
 
 @app.post("/login")
